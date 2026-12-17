@@ -74,9 +74,9 @@ footer a.link{font-size:clamp(15px,4vw,20px);overflow-wrap:anywhere}
 @media(min-width:801px){
  .hero{padding-block:min(5vw,85px) min(6vw,102px)}
  .sky{
-   inset:0 auto 0 50%;transform:translateX(-50%);
-   width:min(93vw,1700px);
-   mask-image:linear-gradient(transparent,#000 10%,#000 79%,transparent),linear-gradient(to right,transparent,#000 7%,#000 96%,transparent);
+   inset:0 max(calc(50% - 44.3vw),calc(50% - 1130px)) 0 auto;
+   width:min(88.6vw,1984px);background-position:55% 35%;
+   mask-image:linear-gradient(transparent,#000 10%,#000 79%,transparent),linear-gradient(to right,transparent,#000 7%,#000 98%,transparent);
    mask-composite:intersect;
  }
  .sky:before{background:linear-gradient(90deg,#060f1c 0%,#060f1cea 36%,#060f1cb8 43%,transparent 58%)}
@@ -248,19 +248,24 @@ let elapsed=0,last=null,frame=0,inView=true;
 function render(){
  const w=sky.clientWidth,h=sky.clientHeight,d=Math.min(devicePixelRatio,2);
  if(!w||!h)return;
- const width=Math.round(w*d),height=Math.round(h*d);
- if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  const z=Math.max(w/1984,h/793);
+ const dx=(w-1984*z)*(narrow.matches ? .94 : .55),dy=(h-793*z)*(narrow.matches ? .5 : .35);
+ const left=Math.max(0,Math.floor(dx+1010*z)),top=Math.max(0,Math.floor(dy+75*z));
+ const cw=Math.max(1,Math.min(w,Math.ceil(dx+1850*z))-left);
+ const ch=Math.max(1,Math.min(h,Math.ceil(dy+585*z))-top);
+ const width=Math.round(cw*d),height=Math.round(ch*d);
+ const style='inset:'+top+'px auto auto '+left+'px;width:'+cw+'px;height:'+ch+'px';
+ if(canvas.dataset.box!==style){canvas.style.cssText=style;canvas.dataset.box=style}
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
  ctx.resetTransform();ctx.clearRect(0,0,width,height);
- ctx.setTransform(z*d,0,0,z*d,(w-1984*z)*(narrow.matches ? .94 : .55)*d,(h-793*z)*.5*d);
+ ctx.setTransform(z*d,0,0,z*d,(dx-left)*d,(dy-top)*d);
  const t=(elapsed%10000)/10000;
  paint(ctx,0,t);hologram(ctx,t);
 }
 function tick(now){
- if(last===null||now-last>=1000/32){
+
  if(last!==null)elapsed+=Math.min(now-last,100);
  last=now;render();
- }
  frame=requestAnimationFrame(tick);
 }
 function updateMotion(){
